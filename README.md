@@ -17,6 +17,7 @@ resolution, operational inefficiencies and regulatory risks.
 - Instruction-based prompting
 - Prompt optimization
 - Prompt evaluation
+- Offline Prompt Evaluation Benchmarking
 
 ## Technology Stack
 
@@ -37,96 +38,48 @@ resolution, operational inefficiencies and regulatory risks.
 | SERVICE   | Customer service issues       |
 | PAYMENTS  | Payment and transfer issues   |
 
-## Implementation Roadmap
-
-| Version | Deliverable                              | Status               |
-|---------|------------------------------------------|----------------------|
-| V1.0    | Project foundation and synthetic dataset | Completed            |
-| V1.1    | Zero-shot prompting                      | Completed            |
-| V1.2    | Few-shot prompting                       | Completed            |
-| V1.3    | Role and instruction-based prompting     | Completed            |
-| V1.4    | Prompt evaluation and comparison         | Pending verification |
-| V2.0    | Integrated CLI and final documentation   | Pending              |
-
 ## Architecture
 
 ```mermaid
 flowchart TD
-    A["1. Customer Complaint"] --> B["2. Prompt Strategy Selection"]
+    A["1. User"] --> B["2. CLI Menu"]
 
-    B --> C1["Zero-Shot"]
-    B --> C2["Few-Shot"]
-    B --> C3["Role-Based"]
-    B --> C4["Instruction-Based"]
+    B --> C["Classify Complaint"]
+    B --> D["Evaluate All Strategies"]
 
-    C1 --> D["3. Ollama - llama3.2:3b"]
-    C2 --> D
-    C3 --> D
-    C4 --> D
+    C --> E["3. Prompt Strategy Selection"]
+    D --> F["Labelled Dataset"]
+    F --> E
 
-    D --> E{"4. Valid Category?"}
+    E --> G["4. Prompt Engine"]
+    G --> H["5. Ollama - llama3.2:3b"]
+    H --> I["6. Category Validation"]
 
-    E -->|Yes| F["5. Complaint Classification"]
-    E -->|No| G["5. UNKNOWN"]
+    I --> J["Classification Result"]
+    I --> K["Evaluation Metrics - Evaluation Mode Only"]
 
-    style D fill:#fff3e0,stroke:#f57c00,color:#000
+    K --> L["Rank Strategies"]
+    L --> M["JSON Evaluation Report"]
+
+    style H fill:#fff3e0,stroke:#f57c00,color:#000
 ```
 
 ## Prompt Engineering Techniques
 
-### Zero-Shot Prompting
-
-Classifies complaints without providing examples.
-
-- Task instruction
-- Supported categories
-- Expected output format
-- Customer complaint
-
-### Few-Shot Prompting
-
-Classifies complaints using labelled examples.
-
-- Task instruction
-- Supported categories
-- Six labelled examples
-- Expected output format
-- Customer complaint
-
-### Role-Based Prompting
-
-Assigns a domain-specific role to the LLM.
-
-- Banking classification specialist role
-- Task instruction
-- Supported categories
-- Expected output format
-- Customer complaint
-
-### Instruction-Based Prompting
-
-Provides explicit classification rules and constraints.
-
-- Category definitions
-- Classification rules
-- Category prioritization
-- UNKNOWN fallback
-- Expected output format
-- Customer complaint
-
-## Prompt Strategy Comparison
-
-| Strategy          | Primary Technique              | Examples |
-|-------------------|--------------------------------|----------|
-| Zero-Shot         | Basic task instruction         | None     |
-| Few-Shot          | Learning from examples         | Six      |
-| Role-Based        | Domain-specific role           | None     |
-| Instruction-Based | Explicit rules and constraints | None     |
+| Technique | Description | Prompt Components |
+|-----------|-------------|-------------------|
+| Zero-Shot Prompting | Classifies complaints without examples. | Task instruction, supported categories, expected output format, customer complaint |
+| Few-Shot Prompting | Classifies complaints using labelled examples. | Task instruction, supported categories, six labelled examples, expected output format, customer complaint |
+| Role-Based Prompting | Assigns a domain-specific role to the LLM. | Banking classification specialist role, task instruction, supported categories, expected output format, customer complaint |
+| Instruction-Based Prompting | Provides explicit classification rules and constraints. | Category definitions, classification rules, category prioritization, UNKNOWN fallback, expected output format, customer complaint |
 
 ## Prompt Evaluation
 
-The evaluation engine measures the performance of each
-prompting strategy against a labelled synthetic dataset.
+The project uses **Offline Prompt Evaluation Benchmarking**
+to evaluate classification accuracy and performance.
+
+Predicted categories are compared against predefined
+ground truth labels using deterministic Python logic.
 
 ### Evaluation Flow
 
@@ -156,6 +109,21 @@ flowchart TD
     style D fill:#fff3e0,stroke:#f57c00,color:#000
 ```
 
+### Evaluation Techniques
+
+- **Offline evaluation** - Evaluates prompts locally without external services or live requests.
+    - Example: Run all prompts against the saved complaint dataset with Ollama.
+- **Ground truth-based evaluation** - Compares predictions with predefined correct labels.
+    - Example: Compare an `Unauthorized transaction` prediction with the expected `FRAUD` label.
+- **Exact match evaluation** - Counts a prediction as correct only when it exactly matches the ground truth.
+    - Example: `BILLING` is correct, while `PAYMENTS` is incorrect.
+- **Comparative prompt benchmarking** - Runs multiple prompt strategies on the same dataset for comparison.
+    - Example: Rank zero-shot, few-shot, role-based, and instruction-based prompts by accuracy.
+- **Error analysis** - Captures incorrect predictions for review and prompt improvement.
+    - Example: Record a predicted `PAYMENTS` label for a complaint whose expected label is `FRAUD`.
+- **Performance benchmarking** - Measures response latency and ranks strategies by speed and accuracy.
+    - Example: Compare the average classification latency of each prompt strategy.
+
 ### Evaluation Metrics
 
 | Metric          | Description                                    |
@@ -171,33 +139,20 @@ flowchart TD
 
 Accuracy = (Correct Predictions / Total Complaints) × 100
 
-### Evaluation Methodology
+### Average Latency Formula
 
-- Use the same dataset for all prompting strategies.
-- Use the same LLM and temperature configuration.
-- Keep few-shot examples separate from evaluation complaints.
-- Warm up the model before evaluation.
-- Measure classification latency.
-- Capture incorrectly classified complaints.
-- Rank strategies by accuracy, then latency.
+Average Latency (ms) = (Total Latency / Total Complaints) × 1000
 
 ### Evaluation Results
 
-Evaluation results are generated by running:
+Results are generated by running the evaluation engine
+and stored in:
 
-```bash
-uv run python evaluate.py
-```
-
-Results are stored in:
-
-```text
 data/evaluation_results.json
-```
 
-The generated report contains accuracy, correct and
-incorrect predictions, invalid outputs, average latency
-and failed cases for each prompting strategy.
+The report contains accuracy, correct and incorrect
+predictions, invalid outputs, average latency and failed
+cases for each prompting strategy.
 
 ## Project Structure
 
@@ -214,16 +169,14 @@ intelligent-complaint-classifier/
 ├── tests/
 │   ├── test_dataset.py
 │   ├── test_classifier.py
-│   └── test_evaluator.py
+│   ├── test_evaluator.py
+│   └── test_main.py
 ├── main.py
 ├── evaluate.py
 ├── pyproject.toml
 ├── uv.lock
 └── README.md
 ```
-
-The evaluation_results.json file is generated after
-executing evaluate.py.
 
 ## Setup
 
@@ -238,7 +191,27 @@ ollama pull llama3.2:3b
 uv run python main.py
 ```
 
-## Example
+### CLI Menu
+
+```text
+Intelligent Customer Complaint Classifier
+
+1. Classify complaint
+2. Evaluate all prompt strategies
+3. Exit
+```
+
+### Prompt Strategy Selection
+
+```text
+1. zero_shot
+2. few_shot
+3. role_based
+4. instruction_based
+5. All strategies
+```
+
+### Example Classification
 
 ```text
 Enter customer complaint: Someone used my card without permission.
@@ -249,7 +222,7 @@ role_based: FRAUD
 instruction_based: FRAUD
 ```
 
-## Run Evaluation
+## Run Evaluation Independently
 
 ```bash
 uv run python evaluate.py
@@ -260,28 +233,6 @@ uv run python evaluate.py
 ```bash
 uv run pytest -v
 ```
-
-## Dataset
-
-- 12 synthetic evaluation complaints.
-- Six complaint categories.
-- Six separate few-shot prompt examples.
-- Four prompting strategies.
-- 48 measured LLM inference calls per evaluation.
-
-## Limitations
-
-- Classification accuracy depends on the LLM and prompt.
-- Temperature zero does not guarantee deterministic output.
-- Few-shot prompting increases input token consumption.
-- Assigning a role does not guarantee domain expertise.
-- Prompt instructions do not guarantee rule compliance.
-- Ambiguous complaints may be incorrectly classified.
-- Invalid categories are returned as UNKNOWN.
-- The evaluation dataset is small and synthetic.
-- Latency depends on hardware and model runtime.
-- Mocked unit tests do not measure actual LLM accuracy.
-- Evaluation results are not production accuracy guarantees.
 
 ## Scope
 
