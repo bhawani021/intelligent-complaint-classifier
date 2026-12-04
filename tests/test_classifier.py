@@ -5,6 +5,8 @@ from src.prompts import (
     CATEGORIES,
     zero_shot_prompt,
     few_shot_prompt,
+    role_based_prompt,
+    instruction_based_prompt
 )
 
 
@@ -68,3 +70,49 @@ def test_few_shot_classification(mock_chat: Mock) -> None:
     messages = mock_chat.call_args.kwargs["messages"]
 
     assert messages[0]["content"] == few_shot_prompt(complaint)
+
+
+def test_role_based_prompt() -> None:
+    complaint = "My card was charged twice."
+    prompt = role_based_prompt(complaint)
+
+    assert "specialist" in prompt
+    assert complaint in prompt
+    assert all(category in prompt for category in CATEGORIES)
+
+
+def test_instruction_based_prompt() -> None:
+    complaint = "Unauthorized transaction."
+    prompt = instruction_based_prompt(complaint)
+
+    assert "Classification rules:" in prompt
+    assert "Prioritize FRAUD" in prompt
+    assert complaint in prompt
+
+
+@patch("src.classifier.ollama.chat")
+def test_role_based_classification(mock_chat: Mock) -> None:
+    mock_chat.return_value.message.content = "BILLING"
+
+    classifier = ComplaintClassifier()
+    complaint = "Charged twice"
+
+    assert classifier.classify(complaint, "role_based") == "BILLING"
+
+    messages = mock_chat.call_args.kwargs["messages"]
+
+    assert messages[0]["content"] == role_based_prompt(complaint)
+
+
+@patch("src.classifier.ollama.chat")
+def test_instruction_based_classification(mock_chat: Mock) -> None:
+    mock_chat.return_value.message.content = "FRAUD"
+
+    classifier = ComplaintClassifier()
+    complaint = "Unauthorized payment"
+
+    assert classifier.classify(complaint, "instruction_based") == "FRAUD"
+
+    messages = mock_chat.call_args.kwargs["messages"]
+
+    assert messages[0]["content"] == instruction_based_prompt(complaint)

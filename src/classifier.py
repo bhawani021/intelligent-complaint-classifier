@@ -1,11 +1,20 @@
 import ollama
 
-from src.prompts import CATEGORIES, zero_shot_prompt, few_shot_prompt
+from src.prompts import (
+    CATEGORIES,
+    zero_shot_prompt,
+    few_shot_prompt,
+    role_based_prompt,
+    instruction_based_prompt,
+)
 
 PROMPTS = {
     "zero_shot": zero_shot_prompt,
-    "few_shot": few_shot_prompt
+    "few_shot": few_shot_prompt,
+    "role_based": role_based_prompt,
+    "instruction_based": instruction_based_prompt,
 }
+
 
 class ComplaintClassifier:
 
@@ -17,7 +26,6 @@ class ComplaintClassifier:
             complaint: str,
             strategy: str = "zero_shot",
     ) -> str:
-
         prompt = PROMPTS[strategy](complaint)
 
         response = ollama.chat(

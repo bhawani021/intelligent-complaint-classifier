@@ -43,8 +43,8 @@ resolution, operational inefficiencies and regulatory risks.
 |---------|------------------------------------------|----------------------|
 | V1.0    | Project foundation and synthetic dataset | Completed            |
 | V1.1    | Zero-shot prompting                      | Completed            |
-| V1.2    | Few-shot prompting                       | Pending verification |
-| V1.3    | Role and instruction-based prompting     | Pending              |
+| V1.2    | Few-shot prompting                       | Completed            |
+| V1.3    | Role and instruction-based prompting     | Pending verification |
 | V1.4    | Prompt evaluation and comparison         | Pending              |
 | V2.0    | Integrated CLI and final documentation   | Pending              |
 
@@ -56,8 +56,9 @@ v
 Prompt Strategy Selection
 |
 +-- Zero-Shot Prompt
-|
 +-- Few-Shot Prompt
++-- Role-Based Prompt
++-- Instruction-Based Prompt
 |
 v
 Ollama LLM
@@ -74,8 +75,6 @@ Complaint Classification
 
 Classifies complaints without providing examples.
 
-The prompt contains:
-
 - Task instruction
 - Supported categories
 - Expected output format
@@ -83,10 +82,7 @@ The prompt contains:
 
 ### Few-Shot Prompting
 
-Classifies complaints using labelled examples supplied
-within the prompt.
-
-The prompt contains:
+Classifies complaints using labelled examples.
 
 - Task instruction
 - Supported categories
@@ -94,18 +90,37 @@ The prompt contains:
 - Expected output format
 - Customer complaint
 
-Few-shot prompting guides the model without modifying
-its weights or requiring additional training.
+### Role-Based Prompting
+
+Assigns a domain-specific role to the LLM.
+
+- Banking classification specialist role
+- Task instruction
+- Supported categories
+- Expected output format
+- Customer complaint
+
+### Instruction-Based Prompting
+
+Provides explicit classification rules and constraints.
+
+- Category definitions
+- Classification rules
+- Category prioritization
+- UNKNOWN fallback
+- Expected output format
+- Customer complaint
 
 ## Prompt Strategy Comparison
 
-| Attribute           | Zero-Shot       | Few-Shot        |
-|---------------------|-----------------|-----------------|
-| Examples            | None            | Six             |
-| Prompt size         | Smaller         | Larger          |
-| Context consumption | Lower           | Higher          |
-| Additional training | Not required    | Not required    |
-| Accuracy            | To be evaluated | To be evaluated |
+| Strategy          | Primary Technique              | Examples |
+|-------------------|--------------------------------|----------|
+| Zero-Shot         | Basic task instruction         | None     |
+| Few-Shot          | Learning from examples         | Six      |
+| Role-Based        | Domain-specific role           | None     |
+| Instruction-Based | Explicit rules and constraints | None     |
+
+Actual classification accuracy will be measured in V1.4.
 
 ## Project Structure
 
@@ -142,10 +157,12 @@ uv run python main.py
 ## Example
 
 ```text
-Enter customer complaint: My credit card was charged twice.
+Enter customer complaint: Someone used my card without permission.
 
-zero_shot: BILLING
-few_shot: BILLING
+zero_shot: FRAUD
+few_shot: FRAUD
+role_based: FRAUD
+instruction_based: FRAUD
 ```
 
 ## Run Tests
@@ -159,13 +176,15 @@ uv run pytest -v
 - 12 synthetic evaluation complaints.
 - Six complaint categories.
 - Six separate few-shot prompt examples.
+- Four prompting strategies.
 
 ## Limitations
 
 - Classification accuracy depends on the LLM and prompt.
 - Temperature zero does not guarantee deterministic output.
 - Few-shot prompting increases input token consumption.
-- Few-shot prompting does not guarantee improved accuracy.
+- Assigning a role does not guarantee domain expertise.
+- Prompt instructions do not guarantee rule compliance.
 - Ambiguous complaints may be incorrectly classified.
 - Invalid categories are returned as UNKNOWN.
 - Mocked unit tests do not measure actual LLM accuracy.
