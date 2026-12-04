@@ -1,19 +1,14 @@
-import json
-from pathlib import Path
+from src.classifier import ComplaintClassifier
 
 def main() -> None:
-    complaints = json.loads(
-        Path("data/complaints.json").read_text()
-    )
 
-    print(f"Total complaints: {len(complaints)}")
+    classifier = ComplaintClassifier()
 
-    for complaint in complaints:
-        print(
-            f"{complaint['id']} | "
-            f"{complaint['category']} | "
-            f"{complaint['complaint']}"
-        )
+    complaint = input("Enter customer complaint: ")
+
+    category = classifier.classify(complaint)
+
+    print(f"Category: {category}")
 
 if __name__ == '__main__':
     main()
