@@ -1,0 +1,62 @@
+[
+  {
+    "id": "C001",
+    "complaint": "My credit card was charged twice.",
+    "category": "BILLING"
+  },
+  {
+    "id": "C002",
+    "complaint": "Someone withdrew money without my permission.",
+    "category": "FRAUD"
+  },
+  {
+    "id": "C003",
+    "complaint": "I cannot log into mobile banking.",
+    "category": "TECHNICAL"
+  },
+  {
+    "id": "C004",
+    "complaint": "My personal loan application is delayed.",
+    "category": "LOAN"
+  },
+  {
+    "id": "C005",
+    "complaint": "The bank representative behaved rudely.",
+    "category": "SERVICE"
+  },
+  {
+    "id": "C006",
+    "complaint": "My money transfer has not arrived.",
+    "category": "PAYMENTS"
+  },
+  {
+    "id": "C007",
+    "complaint": "I was charged an incorrect annual fee.",
+    "category": "BILLING"
+  },
+  {
+    "id": "C008",
+    "complaint": "I noticed a card purchase I never made.",
+    "category": "FRAUD"
+  },
+  {
+    "id": "C009",
+    "complaint": "The banking application keeps crashing.",
+    "category": "TECHNICAL"
+  },
+  {
+    "id": "C010",
+    "complaint": "My loan interest rate is incorrect.",
+    "category": "LOAN"
+  },
+  {
+    "id": "C011",
+    "complaint": "Nobody responded to my support request.",
+    "category": "SERVICE"
+  },
+  {
+    "id": "C012",
+    "complaint": "My beneficiary has not received the transferred amount.",
+    "category": "PAYMENTS"
+  }
+]
