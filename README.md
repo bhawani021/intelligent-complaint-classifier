@@ -42,8 +42,8 @@ resolution, operational inefficiencies and regulatory risks.
 | Version | Deliverable                              | Status               |
 |---------|------------------------------------------|----------------------|
 | V1.0    | Project foundation and synthetic dataset | Completed            |
-| V1.1    | Zero-shot prompting                      | Pending verification |
-| V1.2    | Few-shot prompting                       | Pending              |
+| V1.1    | Zero-shot prompting                      | Completed            |
+| V1.2    | Few-shot prompting                       | Pending verification |
 | V1.3    | Role and instruction-based prompting     | Pending              |
 | V1.4    | Prompt evaluation and comparison         | Pending              |
 | V2.0    | Integrated CLI and final documentation   | Pending              |
@@ -53,7 +53,11 @@ resolution, operational inefficiencies and regulatory risks.
 Customer Complaint
 |
 v
-Zero-Shot Prompt
+Prompt Strategy Selection
+|
++-- Zero-Shot Prompt
+|
++-- Few-Shot Prompt
 |
 v
 Ollama LLM
@@ -64,10 +68,11 @@ Category Validation
 v
 Complaint Classification
 
-## Zero-Shot Prompting
+## Prompt Engineering Techniques
 
-Zero-shot prompting instructs an LLM to perform a task
-without providing examples.
+### Zero-Shot Prompting
+
+Classifies complaints without providing examples.
 
 The prompt contains:
 
@@ -76,8 +81,31 @@ The prompt contains:
 - Expected output format
 - Customer complaint
 
-The classifier normalizes the response and returns UNKNOWN
-when the output is not a supported category.
+### Few-Shot Prompting
+
+Classifies complaints using labelled examples supplied
+within the prompt.
+
+The prompt contains:
+
+- Task instruction
+- Supported categories
+- Six labelled examples
+- Expected output format
+- Customer complaint
+
+Few-shot prompting guides the model without modifying
+its weights or requiring additional training.
+
+## Prompt Strategy Comparison
+
+| Attribute           | Zero-Shot       | Few-Shot        |
+|---------------------|-----------------|-----------------|
+| Examples            | None            | Six             |
+| Prompt size         | Smaller         | Larger          |
+| Context consumption | Lower           | Higher          |
+| Additional training | Not required    | Not required    |
+| Accuracy            | To be evaluated | To be evaluated |
 
 ## Project Structure
 
@@ -115,7 +143,9 @@ uv run python main.py
 
 ```text
 Enter customer complaint: My credit card was charged twice.
-Category: BILLING
+
+zero_shot: BILLING
+few_shot: BILLING
 ```
 
 ## Run Tests
@@ -126,14 +156,18 @@ uv run pytest -v
 
 ## Dataset
 
-12 synthetic banking complaints across six categories.
+- 12 synthetic evaluation complaints.
+- Six complaint categories.
+- Six separate few-shot prompt examples.
 
 ## Limitations
 
 - Classification accuracy depends on the LLM and prompt.
 - Temperature zero does not guarantee deterministic output.
+- Few-shot prompting increases input token consumption.
+- Few-shot prompting does not guarantee improved accuracy.
 - Ambiguous complaints may be incorrectly classified.
-- Category validation does not guarantee classification accuracy.
+- Invalid categories are returned as UNKNOWN.
 - Mocked unit tests do not measure actual LLM accuracy.
 
 ## Scope

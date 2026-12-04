@@ -1,20 +1,31 @@
 import ollama
 
-from src.prompts import CATEGORIES, zero_shot_prompt
+from src.prompts import CATEGORIES, zero_shot_prompt, few_shot_prompt
 
+PROMPTS = {
+    "zero_shot": zero_shot_prompt,
+    "few_shot": few_shot_prompt
+}
 
 class ComplaintClassifier:
 
     def __init__(self, model: str = "llama3.2:3b"):
         self.model = model
 
-    def classify(self, complaint: str) -> str:
+    def classify(
+            self,
+            complaint: str,
+            strategy: str = "zero_shot",
+    ) -> str:
+
+        prompt = PROMPTS[strategy](complaint)
+
         response = ollama.chat(
             model=self.model,
             messages=[
                 {
                     "role": "user",
-                    "content": zero_shot_prompt(complaint)
+                    "content": prompt
                 }
             ],
             options={"temperature": 0}

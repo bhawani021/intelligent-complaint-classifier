@@ -6,9 +6,10 @@ def main() -> None:
 
     complaint = input("Enter customer complaint: ")
 
-    category = classifier.classify(complaint)
+    for strategy in ("zero_shot", "few_shot"):
+        category = classifier.classify(complaint, strategy)
+        print(f"{strategy}: {category}")
 
-    print(f"Category: {category}")
 
 if __name__ == '__main__':
     main()
