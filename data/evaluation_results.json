@@ -1,0 +1,97 @@
+[
+  {
+    "strategy": "instruction_based",
+    "total": 12,
+    "correct": 11,
+    "invalid": 1,
+    "accuracy": 91.67,
+    "average_latency_ms": 201.05,
+    "failed_cases": [
+      {
+        "complaint": "My beneficiary has not received the transferred amount.",
+        "predicted": "UNKNOWN",
+        "expected": "PAYMENTS"
+      }
+    ]
+  },
+  {
+    "strategy": "zero_shot",
+    "total": 12,
+    "correct": 10,
+    "invalid": 0,
+    "accuracy": 83.33,
+    "average_latency_ms": 178.33,
+    "failed_cases": [
+      {
+        "complaint": "My money transfer has not arrived.",
+        "predicted": "BILLING",
+        "expected": "PAYMENTS"
+      },
+      {
+        "complaint": "My beneficiary has not received the transferred amount.",
+        "predicted": "SERVICE",
+        "expected": "PAYMENTS"
+      }
+    ]
+  },
+  {
+    "strategy": "few_shot",
+    "total": 12,
+    "correct": 10,
+    "invalid": 0,
+    "accuracy": 83.33,
+    "average_latency_ms": 203.5,
+    "failed_cases": [
+      {
+        "complaint": "My credit card was charged twice.",
+        "predicted": "FRAUD",
+        "expected": "BILLING"
+      },
+      {
+        "complaint": "My money transfer has not arrived.",
+        "predicted": "BILLING",
+        "expected": "PAYMENTS"
+      }
+    ]
+  },
+  {
+    "strategy": "role_based",
+    "total": 12,
+    "correct": 6,
+    "invalid": 0,
+    "accuracy": 50.0,
+    "average_latency_ms": 182.17,
+    "failed_cases": [
+      {
+        "complaint": "Someone withdrew money without my permission.",
+        "predicted": "BILLING",
+        "expected": "FRAUD"
+      },
+      {
+        "complaint": "My personal loan application is delayed.",
+        "predicted": "BILLING",
+        "expected": "LOAN"
+      },
+      {
+        "complaint": "My money transfer has not arrived.",
+        "predicted": "BILLING",
+        "expected": "PAYMENTS"
+      },
+      {
+        "complaint": "I noticed a card purchase I never made.",
+        "predicted": "BILLING",
+        "expected": "FRAUD"
+      },
+      {
+        "complaint": "My loan interest rate is incorrect.",
+        "predicted": "BILLING",
+        "expected": "LOAN"
+      },
+      {
+        "complaint": "My beneficiary has not received the transferred amount.",
+        "predicted": "BILLING",
+        "expected": "PAYMENTS"
+      }
+    ]
+  }
+]
